@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NNViz</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0d0b14;
+      color: #e0d0ff;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+      gap: 12px;
+    }
+
+    h1 { font-size: 1.2rem; letter-spacing: 0.12em; color: #ff2d9b; text-shadow: 0 0 14px #ff2d9b77; }
+
+    #controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+      background: #12101e;
+      border: 1px solid #2d1f45;
+      border-radius: 8px;
+      padding: 12px 16px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label { font-size: 0.75rem; color: #9d7fc0; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    input[type=number] {
+      width: 64px;
+      padding: 4px 6px;
+      background: #0d0b14;
+      border: 1px solid #3d2a5e;
+      border-radius: 4px;
+      color: #e0d0ff;
+      font-size: 0.9rem;
+    }
+
+    #layer-sizes-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    #layer-sizes {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    #layer-sizes input {
+      width: 48px;
+    }
+
+    button {
+      padding: 6px 14px;
+      background: #1e1035;
+      border: 1px solid #7b2fbe;
+      border-radius: 4px;
+      color: #e040fb;
+      cursor: pointer;
+      font-size: 0.85rem;
+      text-shadow: 0 0 8px #e040fb55;
+    }
+
+    button:hover { background: #2d1850; border-color: #ff2d9b; color: #ff2d9b; }
+
+    #dataset-section {
+      background: #12101e;
+      border: 1px solid #2d1f45;
+      border-radius: 8px;
+      padding: 12px 16px;
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    #dataset-section h2 {
+      font-size: 0.75rem;
+      color: #9d7fc0;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+
+    #dataset-table {
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      font-family: monospace;
+    }
+
+    #dataset-table th, #dataset-table td {
+      padding: 3px 12px;
+      text-align: center;
+      border: 1px solid #2d1f45;
+    }
+
+    #dataset-table th { color: #9d7fc0; font-weight: normal; }
+    #dataset-table td { color: #e0d0ff; }
+    #dataset-table td:last-child { color: #00e5ff; }
+
+    canvas {
+      border: 1px solid #2d1f45;
+      border-radius: 8px;
+      display: block;
+    }
+
+    #legend {
+      display: flex;
+      gap: 18px;
+      font-size: 0.72rem;
+      color: #7b5fa0;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 28px;
+      height: 4px;
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+  <h1>NNViz — Neural Network Visualizer</h1>
+
+  <div id="controls">
+    <div class="ctrl-group">
+      <label>Input size</label>
+      <input type="number" id="input-size" value="2" min="1" max="10" />
+    </div>
+    <div class="ctrl-group">
+      <label>Hidden layers</label>
+      <input type="number" id="num-layers" value="2" min="1" max="10" />
+    </div>
+    <div class="ctrl-group" id="layer-sizes-wrapper">
+      <label>Neurons per hidden layer</label>
+      <div id="layer-sizes"></div>
+    </div>
+    <div class="ctrl-group">
+      <label>&nbsp;</label>
+      <button id="build-btn">Build Network</button>
+    </div>
+    <div class="ctrl-group">
+      <label>&nbsp;</label>
+      <button id="dataset-btn">Generate Dataset</button>
+    </div>
+    <div class="ctrl-group">
+      <label>Learning rate</label>
+      <input type="number" id="lr" value="0.1" min="0.0001" max="10" step="0.01" style="width:80px" />
+    </div>
+    <div class="ctrl-group">
+      <label>Iterations</label>
+      <input type="number" id="iters" value="1000" min="1" max="50000" style="width:80px" />
+    </div>
+    <div class="ctrl-group">
+      <label>Speed (ep/frame)</label>
+      <input type="number" id="speed" value="1" min="1" max="200" style="width:80px" />
+    </div>
+    <div class="ctrl-group">
+      <label>&nbsp;</label>
+      <button id="train-btn">Train</button>
+    </div>
+    <div class="ctrl-group">
+      <label>&nbsp;</label>
+      <button id="step-btn">Step</button>
+    </div>
+  </div>
+
+  <div id="dataset-section" style="display:none;">
+    <h2>Dataset</h2>
+    <table id="dataset-table"></table>
+  </div>
+
+  <canvas id="webgpu-canvas" style="width:1100px; height:600px;"></canvas>
+
+  <div id="loss-section" style="background:#12101e; border:1px solid #2d1f45; border-radius:8px; padding:8px 12px; width:100%; max-width:1100px;">
+    <div style="font-size:0.72rem; color:#9d7fc0; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:4px;">Training Loss</div>
+    <canvas id="loss-canvas" width="1076" height="90" style="display:block; width:100%;"></canvas>
+  </div>
+
+  <div id="legend">
+    <span class="legend-item"><span class="swatch" style="background:#ff6a00"></span>positive weight</span>
+    <span class="legend-item"><span class="swatch" style="background:#00e5ff"></span>negative weight</span>
+    <span class="legend-item"><span class="swatch" style="background:#ff2d9b"></span>gradient flow (backprop)</span>
+    <span class="legend-item"><span class="swatch" style="background:#1aff8c; height:8px; border-radius:4px;"></span>activation (brightness = mean, cyan shift = variance)</span>
+  </div>
+
+  <div id="error" style="color:#ff6b6b; font-size:0.85rem;"></div>
+<script defer src="bundle.js"></script></body>
+</html>
