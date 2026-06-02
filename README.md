@@ -144,7 +144,7 @@ Each layer's forward/backward dispatch is submitted in a single compute pass. GP
 ### Prerequisites
 
 - **Node.js** 18+
-- **Chrome 113+** or **Edge 113+** (WebGPU support required)
+- **Any mainstream modern browser** (WebGPU support required)
 
 ### Install
 
