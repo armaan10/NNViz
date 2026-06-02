@@ -2,7 +2,10 @@
 
 A real-time, interactive neural network training visualizer that runs entirely in the browser using **WebGPU compute shaders**. Forward passes, backpropagation, and batch statistics are all computed on the GPU — the same pipeline architecture used in production ML frameworks, running live in Chrome.
 
-> **Requires Chrome 113+ or Edge 113+** (WebGPU must be enabled)
+Working demo can be found at:
+[NNVIZ](https://armaan10.github.io/NNViz/) 
+
+
 
 ---
 
@@ -192,12 +195,7 @@ After training completes, the dataset table shows each sample's prediction (`ŷ`
 
 ## Browser Compatibility
 
-| Browser | Support |
-|---|---|
-| Chrome 113+ | Full support |
-| Edge 113+ | Full support |
-| Firefox | Not supported (WebGPU not enabled by default as of 2025) |
-| Safari | Partial (WebGPU in Technology Preview only) |
+WebGPU is currently supported on all mainstream browsers but must be enabled to make use of it. 
 
 If WebGPU is unavailable, the app displays an error message explaining the requirement.
 
@@ -214,4 +212,4 @@ If WebGPU is unavailable, the app displays an error message explaining the requi
 
 ## Course Context
 
-Built for **CS 494 — Interactive Computer Graphics** at the University of Illinois Chicago. The project demonstrates WebGPU's compute shader pipeline applied to machine learning visualization.
+Built for **CS 494 — GPU Acceleration with CUDA and WebGPU** at the University of Illinois Chicago. The project demonstrates WebGPU's compute shader pipeline applied to machine learning visualization.
